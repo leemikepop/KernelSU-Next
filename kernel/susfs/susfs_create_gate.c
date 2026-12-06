@@ -226,10 +226,12 @@ static __nocfi noinline long create_takeover_mkdirat(int dfd,
 		SUSFS_ICALL(create_putname_fn, name);
 		return err;
 	}
+	/* "/", ".", "..", "foo/.": no name to create.  filename_create() answers EEXIST
+	 * here, and `mkdir -p` (BusyBox's starts with mkdir("/")) accepts only that. */
 	if (type != LAST_NORM) {
 		path_put(&path);
 		SUSFS_ICALL(create_putname_fn, name);
-		return -EINVAL;
+		return -EEXIST;
 	}
 
 	err2 = mnt_want_write(path.mnt);
